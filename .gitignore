@@ -1,0 +1,15 @@
+# Pythonキャッシュ
+__pycache__/
+*.py[cod]
+
+# 仮想環境
+.venv/
+venv/
+env/
+
+# 環境変数・秘密情報
+.env
+
+# IDEの設定
+.vscode/
+.idea/
