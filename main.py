@@ -4,12 +4,13 @@ from monsters import MONSTER_DICT
 from monsters import ENEMY_MONSTERS
 from monsters import FRIEND_MONSTERS
 from party import Party
+from utils import *
 
 '''
 ダンジョン攻略
 '''
 def go_dungeon(players_party):
-    print(f'{players_party.player_name}はダンジョンに到着した')
+    msg_window(f'{players_party.player_name}はダンジョンに到着した')
 
     beated_monster_cnt = 0
     for key in ENEMY_MONSTERS:
@@ -18,7 +19,7 @@ def go_dungeon(players_party):
 
         if battle_field.do_battle():
             beated_monster_cnt += 1
-            print(f'{players_party.player_name}達は更に奥へと進んだ')
+            msg_window(f'{players_party.player_name}達は更に奥へと進んだ')
         else:
             break
 
@@ -34,24 +35,31 @@ def organize_party(player_name, friends) -> Party:
     return players_party
 
 '''
+プレイヤー名入力
+'''
+def input_player_name() -> str:
+    print()
+    while True:
+        if (player_name := input('プレイヤー名を入力して下さい >> ')) != '':
+            return player_name
+
+'''
 メイン処理
 '''
 def main():
-    print('*** Puzzle & Monsters ***')
+    # タイトル表示
+    print_title()
 
     # プレイヤー名入力
-    player_name = input('プレイヤー名を入力して下さい >> ')
+    player_name = input_player_name()
 
     # パーティ編成
     players_party = organize_party(player_name, FRIEND_MONSTERS)
 
-    beated_monster_cnt = go_dungeon(players_party)
+    # ダンジョンに行く
+    beated_cnt = go_dungeon(players_party)
 
-    if beated_monster_cnt == len(ENEMY_MONSTERS):
-        print('*** GAME CLEARD!! ***')
-    else:
-        print('*** GAME OVER!! ***')
-
-    print(f'討伐数：{beated_monster_cnt}')
+    # リザルト表示
+    print_result(beated_cnt, len(ENEMY_MONSTERS))
 
 main()

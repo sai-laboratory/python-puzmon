@@ -1,6 +1,7 @@
 import monsters
 import elements
 from typing import Optional
+from utils import *
 
 class Party:
     player_name: str
@@ -25,24 +26,22 @@ class Party:
 
     def get_member(self, element: elements.Element):
         return self._members[element]
-    
-    def show_party(self):
-        print('==================================================')
-        print(f'{self.player_name}のパーティ HP={self.hp}/{self.max_hp}')
+
+    def get_party_status(self) -> str:
+        msg = f'{self.player_name} のパーティ HP={self.hp}/{self.max_hp}'
         for element, monster in self._members.items():
-            name = monster.get_display_name()
-            print(f'{name} HP={monster.hp}/{monster.max_hp} 攻撃={monster.ap} 防御={monster.dp}')
-        print('==================================================')
+            msg += '\n' + monster.get_status()
+        return msg
 
     def damaged(self, point: int):
-        print(f'{self.player_name}のパーティに{point}ポイントのダメージ！')
+        print(f'{self.player_name} のパーティに {point} ポイントのダメージ！')
         self.hp -= point
         if self.hp <= 0:
             self.hp = 0
-            print(f'{self.player_name}のパーティは全滅した！')
+            print(f'{self.player_name} のパーティは全滅した！')
 
     def recover(self, point: int):
-        print(f'{self.player_name}のパーティは{point}ポイント回復！')
+        print(f'{self.player_name} のパーティは {point} ポイント回復！')
         self.hp += point
         if self.max_hp > 0:
             self.hp = self.max_hp

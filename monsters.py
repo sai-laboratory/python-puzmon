@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import elements
-import battle
+from utils import *
 
 @dataclass
 class Monster:
@@ -16,27 +16,31 @@ class Monster:
         color = self.element.color_code
         return f'\033[{color}m{symbol}{self.name}{symbol}\033[0m'
 
-    def show_status(self):
+    def get_status(self) -> str:
         name = self.get_display_name()
-        print(f'{name} HP={self.hp}/{self.max_hp} 攻撃={self.ap} 防御={self.dp}')
-        print('==================================================')
+        return f'{name} HP={self.hp}/{self.max_hp} 攻撃={self.ap} 防御={self.dp}'
 
     def attack(self, target: Monster, damage):
-        print(f'{self.get_display_name()}の攻撃！')
+        print(f'{self.get_display_name()} の攻撃！')
         target.damaged(damage)
 
     def damaged(self, point: int):
-        print(f'{self.get_display_name()}に{point}ポイントのダメージ！')
+        print(f'{self.get_display_name()} に {point} ポイントのダメージ！')
+
+        if self.is_dead():
+            print('OVER KILL!!')
+            return
+
         self.hp -= point
         if self.hp <= 0:
             self.hp = 0
-            print(f'{self.get_display_name()}は倒れた！')
+            print(f'{self.get_display_name()} は倒れた！')
 
     def is_dead(self):
         return self.hp == 0
 
     def enemy_attack(self, target):
-        print(f'{self.get_display_name()}の攻撃！')
+        print(f'{self.get_display_name()} の攻撃！')
         target.damaged(self.ap)
 
 MONSTER_DICT = {
