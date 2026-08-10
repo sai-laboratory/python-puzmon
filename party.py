@@ -18,6 +18,10 @@ class Party:
             elements.Element.WATER: None,
         }
 
+    @property
+    def members(self):
+        return self._members
+        
     def set_member(self, monster: monsters.Monster) -> bool:
         self._members[monster.element] = monster
         self.hp += monster.hp
@@ -43,7 +47,7 @@ class Party:
     def recover(self, point: int):
         print(f'{self.player_name} のパーティは {point} ポイント回復！')
         self.hp += point
-        if self.max_hp > 0:
+        if self.hp > self.max_hp:
             self.hp = self.max_hp
 
     def is_dead(self):

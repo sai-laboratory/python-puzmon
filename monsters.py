@@ -1,5 +1,7 @@
+import math
 from dataclasses import dataclass
 import elements
+from party import Party
 from utils import *
 
 @dataclass
@@ -11,19 +13,31 @@ class Monster:
     ap: int
     dp: int
 
+    '''
+    表示名取得
+    '''
     def get_display_name(self):
         symbol = self.element.symbol
         color = self.element.color_code
         return f'\033[{color}m{symbol}{self.name}{symbol}\033[0m'
 
+    '''
+    ステータス文字列取得
+    '''
     def get_status(self) -> str:
         name = self.get_display_name()
         return f'{name} HP={self.hp}/{self.max_hp} 攻撃={self.ap} 防御={self.dp}'
 
+    '''
+    攻撃
+    '''
     def attack(self, target: Monster, damage):
         print(f'{self.get_display_name()} の攻撃！')
         target.damaged(damage)
 
+    '''
+    被ダメージ
+    '''
     def damaged(self, point: int):
         print(f'{self.get_display_name()} に {point} ポイントのダメージ！')
 
@@ -36,9 +50,38 @@ class Monster:
             self.hp = 0
             print(f'{self.get_display_name()} は倒れた！')
 
+    '''
+    回復
+    '''
+    def recover(self, point: int):
+        if self.is_dead():
+            print('効果が無い。')
+            return
+
+        print(f'{self.player_name} の体力が {point} ポイント回復！')
+        self.hp += point
+        if self.max_hp > 0:
+            self.hp = self.max_hp
+
+    '''
+    蘇生
+    '''
+    def resurrect(self):
+        if not self.is_dead():
+            return
+
+        self.hp += int(math.ceil(self.max_hp / 2))
+        print(f'{self.player_name} は復活した！')
+
+    '''
+    死亡判定
+    '''
     def is_dead(self):
         return self.hp == 0
 
+    '''
+    攻撃(敵モンスター用)
+    '''
     def enemy_attack(self, target):
         print(f'{self.get_display_name()} の攻撃！')
         target.damaged(self.ap)

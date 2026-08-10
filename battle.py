@@ -27,6 +27,52 @@ class BattleField:
         self.spawn_gems()
 
     '''
+    攻撃対象選択
+    '''
+    def choose_attack_target(self, attacker: Monster, target_party: Party) -> Monster:
+        # 死亡していないモンスターに絞る
+        candidates = {e: monster for e, monster in target_party.members.items() if not monster.is_dead()}
+
+        # 候補が1匹だけの場合
+        if len(candidates) == 1:
+            return list(candidates.values)[0]
+
+        return 
+
+    '''
+    コンボ補正値取得
+    '''
+    def combo_scaling(self, banished_cnt: int):
+        return 1.5 ** (banished_cnt - 3 + self._combo)
+
+    '''
+    ダメージ計算
+    '''
+    def calc_damage(self, atacker: Monster, target: Monster, banished_cnt: int):
+        damage = atacker.ap - target.dp
+        if damage <= 0:
+            return 1
+        
+        # 属性補正
+        damage *= atacker.element.get_effectiveness(target.element)
+
+        # コンボ補正
+        damage *= self.combo_scaling(banished_cnt)
+
+        return int(math.ceil(damage))
+
+    '''
+    回復量計算
+    '''
+    def calc_recovery(self, banished_cnt) -> int:
+        point = 20
+
+        # コンボ補正
+        point *= self.combo_scaling(banished_cnt)
+
+        return int(math.ceil(point))
+
+    '''
     ジェム補充
     '''
     def spawn_gems(self) -> bool:
@@ -78,10 +124,10 @@ class BattleField:
         # 回復/攻撃実行
         print()
         if element == Element.LIFE:
-            self._players_party.recover(calc_recovery())
+            self._players_party.recover(self.calc_recovery(seek))
         else:
             attacker = self._players_party.get_member(element)
-            damage = calc_damage(attacker, self._enemy)
+            damage = self.calc_damage(attacker, self._enemy, seek)
             attacker.attack(self._enemy, damage)
 
         return True
@@ -253,21 +299,3 @@ class BattleField:
 
             if self.on_enemy_turn():
                 return False
-
-'''
-ダメージ計算
-'''
-def calc_damage(atacker: Monster, target: Monster):
-    #return 100
-    damage = atacker.ap - target.dp
-    if damage <= 0:
-        return 1
-    damage *= atacker.element.get_effectiveness(target.element)
-
-    return int(math.ceil(damage))
-
-'''
-回復量計算
-'''
-def calc_recovery() -> int:
-    return 20
